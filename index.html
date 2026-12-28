@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>MASROOF</title>
+<meta name="claude:search" content="MASROOF is a personal finance and expense tracker in Egyptian pounds. Log income and spending, set category budgets and savings goals, and ask questions about your money. Dark mobile app with emerald accents and a light mode.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c100f">
+<meta name="description" content="MASROOF — private personal expense and savings tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0c100f;--card:#171d1b;--line:#27302d;--tx:#fff;--mu:#94a39e;--ac:#2fd18b;--on:#04150d;--red:#ff6b6b;--warn:#f5b942;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#f3f6f5;--card:#fff;--line:#dde5e2;--tx:#0d1512;--mu:#5c6b66;--ac:#087a4c;--on:#fff;--red:#c62f2f;--warn:#96620a;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px 16px 100px}
+h1{font-size:44px;margin:0;letter-spacing:-1px;font-variant-numeric:tabular-nums}h2{font-size:17px;margin:24px 0 8px}
+.mu{color:var(--mu);font-size:13px}.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.grid .card{margin:0}.grid b{font-size:19px;display:block}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bar{height:7px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+input,select{width:100%;margin-bottom:8px}button{cursor:pointer}.pri{background:var(--ac);color:var(--on);border:0;font-weight:700}
+.sm{padding:6px 10px;font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;min-height:48px;border:0;background:none;color:var(--mu);font-size:13px}nav button.on{color:var(--ac);font-weight:700}
+nav #add{background:var(--ac);color:var(--on);border-radius:30px;font-size:17px;font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.cats button{font-size:13px;padding:8px 4px}.cats .on,.two .on{border-color:var(--ac);background:var(--ac);color:var(--on)}.two{display:flex;gap:6px}.two button{flex:1}
+.menu{width:100%;text-align:left;padding:18px;margin-bottom:8px;font-size:18px}summary{padding:12px 0;color:var(--mu)}
+dialog{width:min(100%,520px);max-width:100%;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--tx);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+dialog::backdrop{background:#0009}#amt{font-size:32px;font-weight:700}
+.red{color:var(--red)}.green{color:var(--ac)}.warn{color:var(--warn)}svg{width:100%;height:90px}
+
+#auth{max-width:440px;margin:12vh auto 0;padding:24px 18px}
+#auth h1{font-size:38px;margin-bottom:8px}#auth .card{padding:20px}
+#auth input{margin:6px 0}#auth button{width:100%;margin-top:8px}
+#authStatus{min-height:22px;margin-top:10px}
+#appShell[hidden],#auth[hidden]{display:none!important}
+#accountBar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px;max-width:520px;margin:auto;color:var(--mu);font-size:12px}
+</style></head><body>
+<section id="auth">
+  <h1>MASROOF</h1><p class="mu">Your money, private to you. Sign in to sync across your devices.</p>
+  <div class="card">
+    <input id="email" type="email" autocomplete="email" placeholder="Email address">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+    <button class="pri" id="signIn">Sign in</button>
+    <button id="signUp">Create account</button>
+    <div id="authStatus" class="mu" role="status"></div>
+  </div>
+  <p class="mu">Each account has its own private data. There is no family administrator and no shared transaction view.</p>
+</section>
+<div id="appShell" hidden>
+<div id="accountBar"><span id="accountEmail"></span><button id="signOut" class="sm">Sign out</button></div>
+<main id="app"></main><nav></nav>
+</div>
+<main id="app"></main>
+<nav></nav>
+<dialog id="dlg"><form id="f">
+<div class="row" style="margin-bottom:8px"><div class="two" style="flex:1"><button type="button" data-type="out">Expense</button><button type="button" data-type="in">Income</button></div><button type="button" class="sm" id="x">Close</button></div>
+<input id="amt" inputmode="decimal" placeholder="Amount (EGP)">
+<div class="cats" id="cats"></div>
+<details id="more"><summary>Add details (optional)</summary>
+<input id="desc" placeholder="Description">
+<input id="place" placeholder="Merchant or place">
+<input id="date" type="datetime-local">
+<select id="pay"><option>Cash</option><option>Card</option><option>Instapay</option><option>Wallet</option><option>Other</option></select>
+</details>
+<div id="err" class="red"></div>
+<button class="pri" style="width:100%">Save</button>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+const OUT=['🍽️ Food & Restaurants','☕ Coffee & Drinks','🚕 Transportation','⛽ Fuel','🛍️ Shopping','👕 Clothes','🎬 Entertainment','🏋️ Gym & Sports','🔁 Subscriptions','📚 Education','👪 Family','🧾 Bills','📦 Other'];
+const IN=['💵 Allowance','💼 Salary','💻 Freelance','🏢 Business','🎁 Gifts','➕ Other income'];
+const blank=()=>({tx:[],budget:0,caps:{},goals:[],target:0,theme:'dark'});
+let S=blank(),saved=true,tab='Home',edit=null,month=key(new Date()),q='',ans='',armed='';
+let currentUser=null,saveTimer=null,saveInFlight=Promise.resolve();
+const $=s=>document.querySelector(s);
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function save(){
+  saved=true;
+  try{localStorage.setItem('masroof:'+ (currentUser?.id||'local'),JSON.stringify(S));}catch(e){saved=false;}
+  if(!currentUser||!window.masroofSupabase){return;}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    const snapshot=JSON.parse(JSON.stringify(S));
+    saveInFlight=saveInFlight.then(async()=>{
+      const {error}=await window.masroofSupabase.from('masroof_user_data').upsert({user_id:currentUser.id,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      if(error){saved=false;console.error('Cloud save failed:',error);render();}
+    }).catch(err=>{saved=false;console.error(err);render();});
+  },350);
+}
+const E=v=>Math.round(v).toLocaleString('en-US')+' EGP';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>parseFloat(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.').replace(/[,٬\s]/g,''))||0;
+const sum=a=>a.reduce((n,t)=>n+t.amt,0);
+const of=(m,type)=>S.tx.filter(t=>t.type===type&&t.date.startsWith(m));
+const bar=(p,c)=>`<div class="bar"><i style="width:${Math.min(100,p||0)}%;${c?'background:var(--'+c+')':''}"></i></div>`;
+function stats(){
+ const out=of(month,'out'),spent=sum(out),inc=sum(of(month,'in')),[y,m]=month.split('-').map(Number),now=new Date(),cur=month===key(now),len=new Date(y,m,0).getDate(),days=cur?now.getDate():len,left=cur?len-now.getDate()+1:0;
+ const prev=sum(of(key(new Date(y,m-2,1)),'out')),goals=S.goals.reduce((n,g)=>n+g.saved,0),bal=sum(S.tx.filter(t=>t.type==='in'))-sum(S.tx.filter(t=>t.type==='out'))-goals;
+ const cats={};out.forEach(t=>cats[t.cat]=(cats[t.cat]||0)+t.amt);
+ return{out,spent,inc,len,days,left,prev,goals,bal,cats,avg:spent/days,top:Object.entries(cats).sort((a,b)=>b[1]-a[1])}
+}
+function item(t){return `<div class="card row" data-edit="${t.id}" role="button" tabindex="0"><div>${esc(t.cat.split(' ')[0])} ${esc(t.desc||t.cat.slice(t.cat.indexOf(' ')+1))}<div class="mu">${esc(t.date.replace('T',' '))}, ${esc(t.pay)}${t.place?', '+esc(t.place):''}</div></div><b class="${t.type==='in'?'green':'red'}">${t.type==='in'?'+':'−'}${E(t.amt)}</b></div>`}
+function chart(s){
+ const d=Array(s.len).fill(0);s.out.forEach(t=>d[+t.date.slice(8,10)-1]+=t.amt);const max=Math.max(...d,1),w=300/s.len;
+ return `<div class="card"><div class="mu">Daily spending, highest ${E(Math.max(...d))}</div><svg viewBox="0 0 300 90" preserveAspectRatio="none">${d.map((v,i)=>`<rect x="${i*w+1}" y="${88-v/max*84}" width="${w-2}" height="${v/max*84+2}" rx="2" fill="var(--${v?'ac':'line'})"/>`).join('')}</svg></div>`
+}
+const list=()=>S.tx.filter(t=>t.date.startsWith(month)&&[t.cat,t.desc,t.place,t.pay,t.amt,t.date].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date)).map(item).join('')||'<p class="mu">No transactions here. Add one with the green button.</p>';
+const views={
+Home(s){return `<div class="mu">Money you have</div><h1>${E(s.bal)}</h1>
+ <div class="grid"><div class="card"><span class="mu">Spent this month</span><b>${E(s.spent)}</b></div><div class="card"><span class="mu">Budget left</span><b>${S.budget?E(S.budget-s.spent):'Not set'}</b></div></div>
+ <h2>Latest</h2>${[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(item).join('')||'<p class="mu">Tap + Add to log your first expense.</p>'}`},
+History(){return `<input id="q" placeholder="Search description, place, category, date" value="${esc(q)}"><div id="list">${list()}</div>`},
+Budget(s){return `<h2>Monthly budget</h2><input data-set="budget" inputmode="decimal" placeholder="e.g. 15000" value="${S.budget||''}">
+ ${S.budget?meter('Total',s.spent,S.budget):''}
+ <h2>Category budgets</h2>${OUT.map(c=>`<div class="card"><div class="row"><span>${c}</span><input data-cap="${c}" inputmode="decimal" placeholder="Limit" value="${S.caps[c]||''}" style="width:100px;margin:0"></div>${S.caps[c]?meter('',s.cats[c]||0,S.caps[c]):''}</div>`).join('')}`},
+Savings(s){const net=s.inc-s.spent,need=Math.max(0,S.target-net);
+ return `<h2>Monthly savings goal</h2><input data-set="target" inputmode="decimal" placeholder="Target in EGP" value="${S.target||''}">
+ ${S.target?`<div class="card">Saved this month: ${E(net)} (${Math.round(Math.max(0,net)/S.target*100)}%)${bar(net/S.target*100)}<div class="mu">${s.left?need?`Still needed: ${E(need/s.left)} a day, or ${E(need/Math.max(1,s.left/7))} a week`:'Target reached':''}</div></div>`:''}
+ <h2>Savings goals</h2>${S.goals.map((g,i)=>{const r=Math.max(0,g.target-g.saved),rate=g.monthly;let when='Add a monthly amount to see a date';if(!r)when='Completed';else if(rate){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+Math.ceil(r/rate));when='Estimated '+d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}
+ return `<div class="card"><div class="row"><b>${esc(g.name)}</b><span>${E(g.saved)} of ${E(g.target)}</span></div>${bar(g.saved/g.target*100)}<div class="mu">${E(r)} left. ${when}</div><input id="g${i}" inputmode="decimal" placeholder="Amount"><div class="row"><button class="sm pri" data-dep="${i}">Add to goal</button><button class="sm" data-wd="${i}">Withdraw</button><button class="sm red" data-arm="goal${i}">${armed==='goal'+i?'Tap to confirm':'Delete'}</button></div></div>`}).join('')}
+ <div class="card"><input id="gn" placeholder="Goal name, e.g. New iPhone"><input id="gt" inputmode="decimal" placeholder="Target (EGP)"><input id="gm" inputmode="decimal" placeholder="Planned monthly saving (optional)"><button class="pri" id="newgoal">Create goal</button></div>`},
+Ask(s){return `<h2>Ask MASROOF</h2><p class="mu">Answers are calculated from what you recorded in the selected month.</p>
+ ${['Where did my money go?','Am I overspending?','What can I reduce?','Daily limit?'].map((x,i)=>`<button class="sm" data-ask="${i}">${x}</button> `).join('')}
+ <h2>Can I afford it?</h2><input id="buy" inputmode="decimal" placeholder="Price in EGP"><button class="sm pri" data-ask="4">Check</button>
+ ${ans?`<div class="card" style="margin-top:12px">${ans}</div>`:''}
+ `},
+Backup(){return `<h2>Backup and settings</h2><div class="card"><p class="mu">Stored only in this browser. Copy a backup regularly and keep it in Notes.</p>
+ <button class="sm" id="bk">Copy backup</button> <button class="sm" id="csv">Copy CSV</button> <button class="sm" id="theme">Light or dark</button><textarea id="io" rows="3" style="width:100%;margin-top:8px;font:13px monospace;background:var(--bg);color:var(--tx)" placeholder="Paste a backup here to restore"></textarea>
+ <button class="sm" data-arm="restore">${armed==='restore'?'Tap to replace current data':'Restore backup'}</button> <button class="sm red" data-arm="wipe">${armed==='wipe'?'Tap to erase everything':'Delete all data'}</button><div id="msg" class="mu"></div></div>`},
+Spending(s){return `<h2>This month</h2>${chart(s)}<div class="card">Received ${E(s.inc)}<br>Spent ${E(s.spent)}<br>Daily average ${E(s.avg)}<br>Last month ${E(s.prev)}<br>In savings goals ${E(s.goals)}</div><h2>By category</h2>${s.top.map(([c,v])=>`<div class="card"><div class="row"><span>${esc(c)}</span><b>${E(v)}</b></div>${bar(v/s.spent*100)}</div>`).join('')||'<p class="mu">No expenses yet.</p>'}<div class="card">Cash ${E(sum(s.out.filter(t=>t.pay==='Cash')))}<br>Digital and other ${E(sum(s.out.filter(t=>t.pay!=='Cash')))}</div>`},
+More(){return [['Spending','📊 Where my money went'],['Budget','🎯 Budget'],['Savings','🐷 Savings goals'],['Ask','💬 Ask MASROOF'],['Backup','⚙️ Backup and settings']].map(a=>`<button class="menu" data-tab="${a[0]}">${a[1]}</button>`).join('')}
+};
+function meter(n,v,cap){const p=v/cap*100,c=p>=90?'red':p>=70?'warn':'';return `${bar(p,c)}<div class="mu ${c}">${n} ${E(v)} of ${E(cap)}, ${E(cap-v)} left, ${Math.round(p)}% used${p>=100?'. Budget exceeded':p>=90?'. High warning':p>=70?'. Warning':''}</div>`}
+function answer(i){const s=stats(),limit=S.budget&&s.left?Math.max(0,S.budget-s.spent)/s.left:null,pace=s.spent/s.days*s.len;
+ if(i===4){const p=num($('#buy').value);if(!p)return 'Enter a price first.';const after=s.bal-p;return `Balance ${E(s.bal)} − price ${E(p)} = ${E(after)}. ${after<0?'You cannot afford it from your available balance.':S.budget&&s.spent+p>S.budget?'You have the cash, but it would break this month’s budget by '+E(s.spent+p-S.budget)+'.':'Your recorded balance covers it. Keep upcoming bills in mind.'}`}
+ if(!s.spent)return 'There are no expenses recorded for this month yet.';
+ if(i===0)return s.top.slice(0,3).map(([c,v])=>`${esc(c)}: ${E(v)} (${Math.round(v/s.spent*100)}%)`).join('<br>')+`<br>Total: ${E(s.spent)}`;
+ if(i===1)return S.budget?`You spent ${E(s.spent)} in ${s.days} days. At this pace the month ends near ${E(pace)}, against a budget of ${E(S.budget)}. ${pace>S.budget?'You are spending too fast.':'You are on track.'}`:'Set a budget under More so I can check.';
+ if(i===2){const flex=s.top.filter(([c])=>[0,1,4,5,6,8].includes(OUT.indexOf(c))).slice(0,3);return flex.length?flex.map(([c,v])=>`${esc(c)}: ${E(v)}. Cutting 20% saves ${E(v*.2)}.`).join('<br>'):'Your spending so far is mostly in essential categories.'}
+ return limit===null?'Set a monthly budget and select the current month.':`(${E(S.budget)} − ${E(s.spent)}) ÷ ${s.left} days left = ${E(limit)} a day.`}
+function render(){
+ document.documentElement.dataset.theme=S.theme;
+ const inMore=!['Home','History','More'].includes(tab);
+ $('#app').innerHTML=`<div class="row" style="margin-bottom:16px">${inMore?'<button class="sm" data-tab="More">‹ Back</button>':'<b>MASROOF</b>'}${tab==='Home'||tab==='More'?'':`<input type="month" id="mon" value="${month}" style="width:auto;margin:0">`}</div>${saved?'':'<p class="red">This browser is not saving data. Copy a backup before closing.</p>'}`+views[tab](stats());
+ const b=(n,l)=>`<button class="${n===tab||(n==='More'&&inMore)?'on':''}" data-tab="${n}">${l}</button>`;
+ $('nav').innerHTML=b('Home','🏠 Home')+'<button id="add">+ Add</button>'+b('History','📋 History')+b('More','☰ More')}
+let type='out',cat='';
+function opts(){document.querySelectorAll('[data-type]').forEach(b=>b.className=b.dataset.type===type?'on':'');$('#cats').innerHTML=(type==='in'?IN:OUT).map(x=>`<button type="button" data-cat="${x}" class="${x===cat?'on':''}">${x}</button>`).join('')}
+function open(t){edit=t?t.id:null;armed='';$('#f').reset();type=t?t.type:'out';cat=t?t.cat:'';opts();$('#more').open=!!t;$('#err').textContent='';
+ const n=new Date();$('#date').value=t?t.date:new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+ if(t){$('#amt').value=t.amt;$('#desc').value=t.desc;$('#place').value=t.place;$('#pay').value=t.pay}
+ let d=$('#del');if(d)d.remove();if(t)$('#f').insertAdjacentHTML('beforeend','<button type="button" id="del" class="red" style="width:100%;margin-top:8px">Delete</button>');
+ $('#dlg').showModal();if(!t)$('#amt').focus()}
+$('#x').onclick=()=>$('#dlg').close();
+$('#f').onsubmit=e=>{e.preventDefault();const amt=num($('#amt').value),date=$('#date').value;if(amt<=0||!date||!cat){$('#err').textContent=amt<=0?'Enter an amount.':!cat?'Tap a category.':'Choose a date.';return}
+ const t={id:edit||Date.now(),type,amt,date,cat,desc:$('#desc').value,place:$('#place').value,pay:$('#pay').value};
+ S.tx=S.tx.filter(x=>x.id!==t.id).concat(t);month=date.slice(0,7);save();$('#dlg').close();render()};
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=list()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='mon'&&t.value){month=t.value;ans=''}else if(t.dataset.set)S[t.dataset.set]=num(t.value);else if(t.dataset.cap)S.caps[t.dataset.cap]=num(t.value);else return;save();render()});
+function copy(text){$('#io').value=text;$('#io').select();const done=m=>$('#msg').textContent=m;navigator.clipboard?navigator.clipboard.writeText(text).then(()=>done('Copied'),()=>done('Select the text above and copy it')):done('Select the text above and copy it')}
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-edit]');if(!b)return;const d=b.dataset;
+ if(b.id==='add')return open();
+ if(d.type){type=d.type;cat='';return opts()}
+ if(d.cat){cat=d.cat;$('#err').textContent='';return opts()}
+ if(d.edit)return open(S.tx.find(t=>t.id==d.edit));
+ if(b.id==='del'){if(b.textContent==='Delete'){b.textContent='Tap again to delete';return}S.tx=S.tx.filter(t=>t.id!==edit);$('#dlg').close()}
+ else if(d.tab){tab=d.tab;ans='';if(tab==='Home'||tab==='More')month=key(new Date());armed='';scrollTo(0,0)}
+ else if(d.ask)ans=answer(+d.ask);
+ else if(d.dep||d.wd){const i=+(d.dep||d.wd),v=num($('#g'+i).value),g=S.goals[i];g.saved=Math.max(0,g.saved+(d.dep?v:-v))}
+ else if(b.id==='newgoal'){const name=$('#gn').value.trim(),target=num($('#gt').value);if(!name||target<=0)return;S.goals.push({name,target,monthly:num($('#gm').value),saved:0})}
+ else if(b.id==='theme')S.theme=S.theme==='dark'?'light':'dark';
+ else if(b.id==='bk')return copy(JSON.stringify(S));
+ else if(b.id==='csv')return copy(['date,type,amount,category,description,place,payment'].concat(S.tx.map(t=>[t.date,t.type,t.amt,t.cat,t.desc,t.place,t.pay].map(v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(','))).join('\n'));
+ else if(d.arm){const text=$('#io')?$('#io').value:'';if(armed!==d.arm){armed=d.arm;render();if($('#io'))$('#io').value=text;return}armed='';
+  if(d.arm==='wipe')S=blank();else if(d.arm==='restore'){try{const o=JSON.parse(text);if(!Array.isArray(o.tx))throw 0;S=Object.assign(blank(),o)}catch(x){render();$('#msg').textContent='That is not a MASROOF backup.';return}}else S.goals.splice(+d.arm.slice(4),1)}
+ else return;
+ save();render()});
+// Authentication and per-user cloud data. Database row access is enforced by Supabase RLS.
+async function enterApp(user){
+  currentUser=user;
+  $('#auth').hidden=true;$('#appShell').hidden=false;$('#accountEmail').textContent=user.email||'Signed in';
+  const {data,error}=await window.masroofSupabase.from('masroof_user_data').select('data').eq('user_id',user.id).maybeSingle();
+  if(error){$('#auth').hidden=false;$('#appShell').hidden=true;$('#authStatus').textContent='Could not load your cloud data: '+error.message;return;}
+  if(data?.data){S=Object.assign(blank(),data.data);}
+  else {
+    // Import this browser's previous MASROOF data once if present; otherwise start fresh.
+    try{const raw=localStorage.getItem('masroof');if(raw){S=Object.assign(blank(),JSON.parse(raw));save();}}
+    catch(e){S=blank();}
+  }
+  render();
+}
+async function initAuth(){
+  if(!window.masroofSupabase){$('#authStatus').textContent='Setup required: add your Supabase URL and anon key to supabase-config.js.';return;}
+  const {data:{session}}=await window.masroofSupabase.auth.getSession();
+  if(session?.user) await enterApp(session.user);
+  window.masroofSupabase.auth.onAuthStateChange((_event,session)=>{
+    if(session?.user) enterApp(session.user);
+    else {currentUser=null;$('#appShell').hidden=true;$('#auth').hidden=false;}
+  });
+}
+$('#signIn').onclick=async()=>{const email=$('#email').value.trim(),password=$('#password').value;$('#authStatus').textContent='Signing in…';const {error}=await window.masroofSupabase.auth.signInWithPassword({email,password});$('#authStatus').textContent=error?error.message:'Signed in.';};
+$('#signUp').onclick=async()=>{const email=$('#email').value.trim(),password=$('#password').value;if(password.length<8){$('#authStatus').textContent='Use a password with at least 8 characters.';return;}$('#authStatus').textContent='Creating account…';const {data,error}=await window.masroofSupabase.auth.signUp({email,password});$('#authStatus').textContent=error?error.message:(data.session?'Account created.':'Check your email to confirm your account, then sign in.');};
+$('#signOut').onclick=async()=>{await saveInFlight;await window.masroofSupabase.auth.signOut();};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+initAuth();
+</script></body></html>
